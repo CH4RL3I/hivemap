@@ -117,3 +117,7 @@ Crowd analytics from aerial video can be used for surveillance. This project pro
 ## Licence
 
 MIT, Emilio Gappa, 2026.
+
+---
+
+Built and maintained by [Emilio Gappa](https://gappa.me) · [LinkedIn](https://www.linkedin.com/in/emiliogappa/)

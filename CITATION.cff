@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "hivemap"
+abstract: "Aerial crowd analysis from drone video: detection, a hand-built tracker, density maps and ground-plane analytics, measured on VisDrone."
+authors:
+  - family-names: Gappa
+    given-names: Emilio
+repository-code: "https://github.com/CH4RL3I/hivemap"
+url: "https://gappa.me"
+license: MIT
+version: "v0.1.0"
+date-released: "2026-09-30"
