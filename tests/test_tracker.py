@@ -30,6 +30,12 @@ def test_associate_prefers_global_optimum_over_greedy():
     assert np.isclose(total, 0.45)  # 0.20 + 0.25 beats 0.30 + 0.90
 
 
+def test_associate_keeps_the_gate_boundary_and_reports_rejected_pairs_unmatched():
+    cost = np.array([[0.5, 0.9], [0.8, 0.6]])
+
+    assert associate(cost, max_cost=0.5) == ([(0, 0)], [1], [1])
+
+
 def test_update_pairs_each_track_with_its_nearest_detection():
     tr = ByteTracker(high_thr=0.5, new_thr=0.5, min_hits=1)
     first = {
@@ -118,3 +124,20 @@ def test_expired_track_is_replaced_and_new_track_needs_confirmation():
     assert tr.update(detections, scores) == []
     [(second_id, _, _)] = tr.update(detections, scores)
     assert second_id != first_id
+
+
+def test_low_confidence_match_requires_a_recent_track():
+    tr = ByteTracker(high_thr=0.5, low_thr=0.1, new_thr=0.6, min_hits=1, max_age=4)
+    detections = np.array([box(50, 80)])
+    no_boxes, no_scores = np.empty((0, 4)), np.empty(0)
+    [(tid, _, _)] = tr.update(detections, np.array([0.6]))
+
+    assert tr.update(no_boxes, no_scores) == []
+    [(weak_id, _, weak_score)] = tr.update(detections, np.array([0.1]))
+    assert (weak_id, weak_score) == (tid, 0.1)
+
+    assert tr.update(no_boxes, no_scores) == []
+    assert tr.update(no_boxes, no_scores) == []
+    assert tr.update(detections, np.array([0.1])) == []
+    [(recovered_id, _, recovered_score)] = tr.update(detections, np.array([0.5]))
+    assert (recovered_id, recovered_score) == (tid, 0.5)
