@@ -89,3 +89,32 @@ def test_spurious_low_confidence_does_not_start_a_track():
     tr = ByteTracker(high_thr=0.5, low_thr=0.1, min_hits=1, new_thr=0.6)
     out = tr.update(np.array([box(50, 80)]), np.array([0.3]))
     assert out == [] and tr.tracks == []
+
+
+def test_camera_translation_preserves_track_identity_across_a_large_jump():
+    tr = ByteTracker(min_hits=1)
+    original = np.array([box(50, 80)])
+    translated = original + np.array([120, -40, 120, -40])
+    scores = np.array([0.9])
+    [(tid, _, _)] = tr.update(original, scores)
+    camera = np.array([[1.0, 0.0, 120.0], [0.0, 1.0, -40.0]])
+
+    [(matched_id, matched_box, _)] = tr.update(translated, scores, camera=camera)
+
+    assert matched_id == tid
+    np.testing.assert_allclose(matched_box, translated[0])
+
+
+def test_expired_track_is_replaced_and_new_track_needs_confirmation():
+    tr = ByteTracker(max_age=2, min_hits=2)
+    detections = np.array([box(50, 80)])
+    scores = np.array([0.9])
+    [(first_id, _, _)] = tr.update(detections, scores)
+    tr.update(detections, scores)
+
+    for _ in range(3):
+        assert tr.update(np.empty((0, 4)), np.empty(0)) == []
+
+    assert tr.update(detections, scores) == []
+    [(second_id, _, _)] = tr.update(detections, scores)
+    assert second_id != first_id
